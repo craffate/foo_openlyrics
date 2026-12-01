@@ -546,47 +546,11 @@ void ExternalLyricWindow::DrawNoLyrics(D2DTextRenderContext& render)
 
     const D2D1_SIZE_F canvas_size = render.device->GetSize();
 
-    std::string artist = track_metadata(m_now_playing_info, "artist");
-    std::string album = track_metadata(m_now_playing_info, "album");
-    std::string title = track_metadata(m_now_playing_info, "title");
-
     int total_height = 0;
-    std::tstring artist_line;
-    std::tstring album_line;
-    std::tstring title_line;
-    if(!artist.empty())
-    {
-        artist_line = _T("Artist: ") + to_tstring(artist);
-        total_height += ComputeWrappedLyricLineHeight(render, canvas_size, artist_line);
-    }
-    if(!album.empty())
-    {
-        album_line = _T("Album: ") + to_tstring(album);
-        total_height += ComputeWrappedLyricLineHeight(render, canvas_size, album_line);
-    }
-    if(!title.empty())
-    {
-        title_line = _T("Title: ") + to_tstring(title);
-        total_height += ComputeWrappedLyricLineHeight(render, canvas_size, title_line);
-    }
-
     int origin_y = get_text_origin_y(canvas_size, render.font_ascent_px, render.font_descent_px);
     if(!is_text_top_aligned())
     {
         origin_y -= total_height / 2;
-    }
-
-    if(!artist_line.empty())
-    {
-        origin_y += DrawWrappedLyricLine(render, canvas_size, artist_line, origin_y);
-    }
-    if(!album_line.empty())
-    {
-        origin_y += DrawWrappedLyricLine(render, canvas_size, album_line, origin_y);
-    }
-    if(!title_line.empty())
-    {
-        origin_y += DrawWrappedLyricLine(render, canvas_size, title_line, origin_y);
     }
 
     std::optional<std::string> progress_msg = get_autosearch_progress_message();

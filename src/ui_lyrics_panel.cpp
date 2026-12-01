@@ -622,29 +622,7 @@ void LyricPanel::DrawNoLyrics(HDC dc, CRect client_rect)
     //       metadb.h (in foo_SDK) -> metadb_display_field_provider
     //       which exists to let you hook into the title format process and add new fields.
 
-    std::string artist = track_metadata(m_now_playing_info, "artist");
-    std::string album = track_metadata(m_now_playing_info, "album");
-    std::string title = track_metadata(m_now_playing_info, "title");
-
     int total_height = 0;
-    std::tstring artist_line;
-    std::tstring album_line;
-    std::tstring title_line;
-    if(!artist.empty())
-    {
-        artist_line = _T("Artist: ") + to_tstring(artist);
-        total_height += ComputeWrappedLyricLineHeight(dc, client_rect, artist_line);
-    }
-    if(!album.empty())
-    {
-        album_line = _T("Album: ") + to_tstring(album);
-        total_height += ComputeWrappedLyricLineHeight(dc, client_rect, album_line);
-    }
-    if(!title.empty())
-    {
-        title_line = _T("Title: ") + to_tstring(title);
-        total_height += ComputeWrappedLyricLineHeight(dc, client_rect, title_line);
-    }
 
     TEXTMETRIC font_metrics = {};
     WIN32_OP_D(GetTextMetrics(dc, &font_metrics))
@@ -652,19 +630,6 @@ void LyricPanel::DrawNoLyrics(HDC dc, CRect client_rect)
     if(!is_text_top_aligned())
     {
         origin.y -= total_height / 2;
-    }
-
-    if(!artist_line.empty())
-    {
-        origin.y += DrawWrappedLyricLine(dc, client_rect, artist_line, origin);
-    }
-    if(!album_line.empty())
-    {
-        origin.y += DrawWrappedLyricLine(dc, client_rect, album_line, origin);
-    }
-    if(!title_line.empty())
-    {
-        origin.y += DrawWrappedLyricLine(dc, client_rect, title_line, origin);
     }
 
     std::optional<std::string> progress_msg = get_autosearch_progress_message();
@@ -704,26 +669,7 @@ void LyricPanel::DrawNoLyrics(HDC dc, CRect client_rect)
                 break;
 
                 case SearchAvoidanceReason::MarkedInstrumental:
-                {
-                    origin.y += DrawWrappedLyricLine(
-                        dc,
-                        client_rect,
-                        _T("Auto-search skipped: track was explicitly marked 'instrumental'"),
-                        origin);
-                    origin.y += DrawWrappedLyricLine(dc,
-                                                     client_rect,
-                                                     _T("Manually request a lyrics search to clear that status."),
-                                                     origin);
-                }
-                break;
-
                 case SearchAvoidanceReason::MatchesSkipFilter:
-                {
-                    origin.y += DrawWrappedLyricLine(dc,
-                                                     client_rect,
-                                                     _T("Auto-search skipped: track matched the skip filter."),
-                                                     origin);
-                }
                 break;
 
                 case SearchAvoidanceReason::Allowed: // fallthrough
